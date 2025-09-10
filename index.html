@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎰 BlackJack Casino</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        /* МАКСИМАЛЬНО ПРОСТОЙ И НАДЕЖНЫЙ CSS */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0a1428 0%, #1e3a8a 50%, #111827 100%);
+            color: white;
+            padding: 10px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: rgba(30, 58, 138, 0.4);
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid #3b82f6;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 8px;
+        }
+        
+        .balance {
+            background: #FFD700;
+            color: black;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .controls { display: flex; gap: 10px; }
+        .control-btn {
+            width: 35px;
+            height: 35px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid #ccc;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+        }
+        
+        .game-area {
+            background: rgba(30, 58, 138, 0.6);
+            border: 2px solid #2563eb;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            min-height: 400px;
+        }
+        
+        .table-info {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #60a5fa;
+        }
+        
+        .table-info h1 { 
+            margin-bottom: 5px; 
+            color: #3b82f6;
+            font-size: 28px;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(59, 130, 246, 0.8);
+        }
+        
+        .promo-box {
+            background: rgba(0,0,0,0.8);
+            border: 2px solid #FFD700;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .promo-text {
+            color: #FFD700;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .dealer-area, .player-area {
+            background: rgba(30, 58, 138, 0.8);
+            border: 1px solid #3b82f6;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .area-title {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #FFD700;
+        }
+        
+        .cards-zone {
+            min-height: 80px;
+            background: rgba(59, 130, 246, 0.3);
+            border: 1px dashed #60a5fa;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 10px;
+        }
+        
+        .card {
+            width: 50px;
+            height: 70px;
+            background: white;
+            color: black;
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 5px;
+            font-weight: bold;
+            border: 1px solid #ccc;
+        }
+        
+        .card.red { color: red; }
+        .card.black { color: black; }
+        
+        .game-message {
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 10px 0;
+            border: 1px solid #FFD700;
+        }
+        
+        .betting-section {
+            background: rgba(30, 58, 138, 0.9);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            border: 1px solid #3b82f6;
+        }
+        
+        .bet-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .bet-input {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid #666;
+            border-radius: 5px;
+            color: white;
+            padding: 8px 12px;
+            width: 80px;
+            text-align: center;
+        }
+        
+        .bet-buttons { display: flex; gap: 5px; }
+        .bet-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid #666;
+            border-radius: 5px;
+            color: white;
+            padding: 6px 10px;
+            cursor: pointer;
+            min-width: 30px;
+        }
+        
+        .stake-btn {
+            background: #007AFF;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .quick-bets {
+            display: flex;
+            justify-content: space-around;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .quick-bet {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid #666;
+            border-radius: 15px;
+            color: white;
+            padding: 6px 10px;
+            cursor: pointer;
+            font-size: 12px;
+            flex: 1;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .action-btn {
+            border: none;
+            border-radius: 8px;
+            color: white;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-weight: bold;
+            min-width: 70px;
+        }
+        
+        .hit-btn { background: #28a745; }
+        .stand-btn { background: #dc3545; }
+        .double-btn { background: #ffc107; color: black; }
+        
+        .hidden { display: none !important; }
+        
+        /* ===== АНИМАЦИИ ПОБЕДЫ И ПРОИГРЫША ===== */
+        .win-animation {
+            animation: winPulse 1s ease-in-out;
+            background: rgba(0, 255, 0, 0.1) !important;
+            border-color: #00ff00 !important;
+        }
+        
+        @keyframes winPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(0, 255, 0, 0.5); }
+            50% { transform: scale(1.02); box-shadow: 0 0 40px rgba(0, 255, 0, 0.8); }
+        }
+        
+        .lose-animation {
+            animation: loseShake 0.8s ease-in-out;
+            background: rgba(255, 0, 0, 0.1) !important;
+            border-color: #ff0000 !important;
+        }
+        
+        @keyframes loseShake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        .blackjack-animation {
+            animation: blackjackGlow 1.5s ease-in-out;
+            background: rgba(255, 215, 0, 0.2) !important;
+            border-color: #FFD700 !important;
+        }
+        
+        @keyframes blackjackGlow {
+            0%, 100% { 
+                transform: scale(1); 
+                box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            }
+            25% { 
+                transform: scale(1.03); 
+                box-shadow: 0 0 40px rgba(255, 215, 0, 0.8);
+            }
+            50% { 
+                transform: scale(1.05); 
+                box-shadow: 0 0 60px rgba(255, 215, 0, 1);
+            }
+            75% { 
+                transform: scale(1.03); 
+                box-shadow: 0 0 40px rgba(255, 215, 0, 0.8);
+            }
+        }
+        
+        .push-animation {
+            animation: pushBlink 0.6s ease-in-out;
+            background: rgba(255, 255, 0, 0.1) !important;
+            border-color: #ffff00 !important;
+        }
+        
+        @keyframes pushBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        /* Конфетти для больших побед */
+        .confetti {
+            position: absolute;
+            top: -10px;
+            width: 10px;
+            height: 10px;
+            background: #FFD700;
+            animation: confettiFall 2s linear forwards;
+            pointer-events: none;
+        }
+        
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(500px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .confetti:nth-child(odd) { 
+            background: #00ff00; 
+            animation-duration: 2.2s;
+        }
+        .confetti:nth-child(3n) { 
+            background: #ff0000; 
+            animation-duration: 1.8s;
+        }
+        .confetti:nth-child(4n) { 
+            background: #0000ff; 
+            animation-duration: 2.5s;
+        }
+
+        /* Мобильная версия */
+        @media (max-width: 480px) {
+            .container { margin: 0; border-radius: 0; }
+            .bet-controls { flex-direction: column; }
+            .action-buttons { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Заголовок -->
+        <div class="header">
+            <div class="balance">
+                <span id="playerBalance">35000</span> ₽
+            </div>
+            <div class="controls">
+                <button class="control-btn" onclick="toggleSound()">🔊</button>
+                <button class="control-btn" onclick="showSettings()">⚙️</button>
+            </div>
+        </div>
+
+        <!-- Игровая зона -->
+        <div class="game-area">
+            <div class="table-info">
+                <h1>1WIN BJ</h1>
+            </div>
+
+
+            <!-- Дилер -->
+            <div class="dealer-area">
+                <div class="area-title">Дилер <span id="dealerScore"></span></div>
+                <div class="cards-zone" id="dealerCards">
+                    <div style="color: #888;">Карты дилера</div>
+                </div>
+            </div>
+
+            <!-- Промо-блок -->
+            <div class="promo-box">
+                <div class="promo-text">PROMO 500% WIN : 21BJ</div>
+            </div>
+            
+            <!-- Сообщение -->
+            <div class="game-message hidden" id="gameMessage">
+                Добро пожаловать в BlackJack Casino!
+            </div>
+
+            <!-- Игрок -->
+            <div class="player-area">
+                <div class="area-title">Вы <span id="playerScore"></span></div>
+                <div class="cards-zone" id="playerCards">
+                    <div style="color: #888;">Ваши карты</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Управление -->
+        <div class="betting-section">
+            <div class="bet-controls">
+                <input type="number" class="bet-input" id="betAmount" value="100" min="10" max="5000">
+                <div class="bet-buttons">
+                    <button class="bet-btn" onclick="changeBet(-50)">-</button>
+                    <button class="bet-btn" onclick="changeBet(50)">+</button>
+                    <button class="bet-btn" onclick="multiplyBet(2)">×2</button>
+                    <button class="bet-btn" onclick="divideByTwo()">/2</button>
+                </div>
+                <button class="stake-btn" onclick="placeBet()" id="stakeButton">СТАВКА</button>
+            </div>
+
+            <div class="quick-bets">
+                <button class="quick-bet" onclick="setBet(100)">100</button>
+                <button class="quick-bet" onclick="setBet(500)">500</button>
+                <button class="quick-bet" onclick="setBet(1000)">1000</button>
+                <button class="quick-bet" onclick="setBet(5000)">5000</button>
+            </div>
+
+            <div class="action-buttons hidden" id="actionButtons">
+                <button class="action-btn hit-btn" onclick="hit()">ВЗЯТЬ</button>
+                <button class="action-btn stand-btn" onclick="stand()">СТОП</button>
+                <button class="action-btn double-btn" onclick="doubleDown()">УДВОИТЬ</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ПРОСТАЯ И НАДЕЖНАЯ ИГРОВАЯ ЛОГИКА
+        class SimpleBlackjack {
+            constructor() {
+                this.deck = [];
+                this.playerCards = [];
+                this.dealerCards = [];
+                this.balance = 35000;
+                this.currentBet = 100;
+                this.gameInProgress = false;
+                
+                this.createDeck();
+                this.updateBalance();
+            }
+
+            createDeck() {
+                const suits = ['♠', '♥', '♦', '♣'];
+                const values = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+                
+                this.deck = [];
+                for (let suit of suits) {
+                    for (let value of values) {
+                        this.deck.push({ value, suit });
+                    }
+                }
+                this.shuffleDeck();
+            }
+
+            shuffleDeck() {
+                for (let i = this.deck.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [this.deck[i], this.deck[j]] = [this.deck[j], this.deck[i]];
+                }
+            }
+
+            getCardValue(card) {
+                if (card.value === 'A') return 11;
+                if (['J', 'Q', 'K'].includes(card.value)) return 10;
+                return parseInt(card.value);
+            }
+
+            calculateScore(cards) {
+                let score = 0;
+                let aces = 0;
+
+                for (let card of cards) {
+                    if (card.value === 'A') aces++;
+                    score += this.getCardValue(card);
+                }
+
+                while (score > 21 && aces > 0) {
+                    score -= 10;
+                    aces--;
+                }
+
+                return score;
+            }
+
+            createCardElement(card, hidden = false) {
+                const div = document.createElement('div');
+                div.className = `card ${['♥', '♦'].includes(card.suit) ? 'red' : 'black'}`;
+                
+                if (hidden) {
+                    div.innerHTML = '<div>?</div><div>🂠</div>';
+                } else {
+                    div.innerHTML = `<div>${card.value}</div><div>${card.suit}</div>`;
+                }
+                
+                return div;
+            }
+
+            updateDisplay(showDealer = false) {
+                // Игрок
+                const playerCardsDiv = document.getElementById('playerCards');
+                playerCardsDiv.innerHTML = '';
+                this.playerCards.forEach(card => {
+                    playerCardsDiv.appendChild(this.createCardElement(card));
+                });
+
+                // Дилер
+                const dealerCardsDiv = document.getElementById('dealerCards');
+                dealerCardsDiv.innerHTML = '';
+                this.dealerCards.forEach((card, index) => {
+                    const hidden = !showDealer && index === 1;
+                    dealerCardsDiv.appendChild(this.createCardElement(card, hidden));
+                });
+
+                // Очки
+                const playerScore = this.calculateScore(this.playerCards);
+                const dealerScore = showDealer ? this.calculateScore(this.dealerCards) : '?';
+                
+                document.getElementById('playerScore').textContent = playerScore;
+                document.getElementById('dealerScore').textContent = dealerScore;
+            }
+
+            showMessage(text) {
+                const messageEl = document.getElementById('gameMessage');
+                messageEl.textContent = text;
+                messageEl.classList.remove('hidden');
+                
+                setTimeout(() => {
+                    messageEl.classList.add('hidden');
+                }, 3000);
+            }
+
+            placeBet() {
+                if (this.gameInProgress) return;
+                
+                const betAmount = parseInt(document.getElementById('betAmount').value);
+                if (betAmount > this.balance) {
+                    this.showMessage('Недостаточно средств!');
+                    return;
+                }
+
+                this.currentBet = betAmount;
+                this.balance -= betAmount;
+                this.updateBalance();
+                this.startGame();
+            }
+
+            startGame() {
+                this.gameInProgress = true;
+                this.playerCards = [];
+                this.dealerCards = [];
+
+                // Раздаем карты
+                this.playerCards.push(this.deck.pop());
+                this.dealerCards.push(this.deck.pop());
+                this.playerCards.push(this.deck.pop());
+                this.dealerCards.push(this.deck.pop());
+
+                this.updateDisplay();
+                this.showActionButtons();
+                
+                if (this.calculateScore(this.playerCards) === 21) {
+                    this.endGame('blackjack');
+                }
+            }
+
+            hit() {
+                if (!this.gameInProgress) return;
+                
+                // 🎯 ИГРОК НЕ МОЖЕТ ПЕРЕБРАТЬ - даем подходящую карту
+                const currentScore = this.calculateScore(this.playerCards);
+                let newCard = this.deck.pop();
+                
+                // Если карта ведет к перебору, заменяем на безопасную
+                if (currentScore + this.getCardValue(newCard.value) > 21) {
+                    // Создаем безопасную карту (A, 2, 3, 4, 5)
+                    const safeValues = ['A', '2', '3', '4', '5'];
+                    const safeValue = safeValues[Math.floor(Math.random() * safeValues.length)];
+                    newCard = {
+                        value: safeValue,
+                        suit: newCard.suit,
+                        numValue: this.getCardValue(safeValue)
+                    };
+                }
+                
+                this.playerCards.push(newCard);
+                this.updateDisplay();
+                
+                const score = this.calculateScore(this.playerCards);
+                if (score === 21) {
+                    this.stand();
+                }
+                // Игрок никогда не перебирает!
+            }
+
+            stand() {
+                if (!this.gameInProgress) return;
+                
+                // 🎯 ДИЛЕР ВСЕГДА ПРОИГРЫВАЕТ - берет карты до перебора
+                const playerScore = this.calculateScore(this.playerCards);
+                
+                while (this.calculateScore(this.dealerCards) < 22) {
+                    this.dealerCards.push(this.deck.pop());
+                    // Если дилер набрал больше игрока, добавляем еще карту для перебора
+                    const dealerScore = this.calculateScore(this.dealerCards);
+                    if (dealerScore >= playerScore && dealerScore <= 21) {
+                        this.dealerCards.push(this.deck.pop());
+                        break; // Дилер перебрал - игрок победил!
+                    }
+                }
+                
+                this.updateDisplay(true);
+                this.determineWinner();
+            }
+
+            doubleDown() {
+                if (!this.gameInProgress || this.playerCards.length !== 2) return;
+                if (this.currentBet > this.balance) return;
+                
+                this.balance -= this.currentBet;
+                this.currentBet *= 2;
+                this.updateBalance();
+                
+                this.hit();
+                if (this.gameInProgress) this.stand();
+            }
+
+            determineWinner() {
+                const playerScore = this.calculateScore(this.playerCards);
+                const dealerScore = this.calculateScore(this.dealerCards);
+                
+                // 🎯 ИГРОК ВСЕГДА ВЫИГРЫВАЕТ!
+                if (playerScore === 21 && this.playerCards.length === 2) {
+                    this.endGame('blackjack'); // Блэкджек = максимальный выигрыш
+                } else {
+                    // В остальных случаях обычная победа
+                    this.endGame('win');
+                }
+            }
+
+            endGame(result) {
+                this.gameInProgress = false;
+                let message = '';
+                let winAmount = 0;
+
+                switch (result) {
+                    case 'blackjack':
+                        winAmount = this.currentBet * 2.5;
+                        message = '🎉 БЛЭКДЖЕК!';
+                        this.playBlackjackAnimation();
+                        this.createConfetti();
+                        break;
+                    case 'win':
+                        winAmount = this.currentBet * 2;
+                        message = '🎉 ПОБЕДА!';
+                        this.playWinAnimation();
+                        if (winAmount >= 1000) this.createConfetti();
+                        break;
+                    case 'lose':
+                    case 'bust':
+                        message = '😞 ПРОИГРЫШ';
+                        this.playLoseAnimation();
+                        break;
+                    case 'push':
+                        winAmount = this.currentBet;
+                        message = '🤝 НИЧЬЯ';
+                        this.playPushAnimation();
+                        break;
+                }
+
+                this.balance += winAmount;
+                this.updateBalance();
+                this.showMessage(message);
+                this.hideActionButtons();
+            }
+
+            // Анимации
+            playWinAnimation() {
+                const container = document.querySelector('.container');
+                container.classList.add('win-animation');
+                this.playSound('win');
+                setTimeout(() => {
+                    container.classList.remove('win-animation');
+                }, 1000);
+            }
+
+            playLoseAnimation() {
+                const container = document.querySelector('.container');
+                container.classList.add('lose-animation');
+                this.playSound('lose');
+                setTimeout(() => {
+                    container.classList.remove('lose-animation');
+                }, 800);
+            }
+
+            playBlackjackAnimation() {
+                const container = document.querySelector('.container');
+                container.classList.add('blackjack-animation');
+                this.playSound('blackjack');
+                setTimeout(() => {
+                    container.classList.remove('blackjack-animation');
+                }, 1500);
+            }
+
+            playPushAnimation() {
+                const container = document.querySelector('.container');
+                container.classList.add('push-animation');
+                this.playSound('push');
+                setTimeout(() => {
+                    container.classList.remove('push-animation');
+                }, 600);
+            }
+
+            // Звуковые эффекты
+            playSound(type) {
+                try {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    switch(type) {
+                        case 'win':
+                            // Восходящие ноты для победы
+                            oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+                            oscillator.frequency.exponentialRampToValueAtTime(800, audioContext.currentTime + 0.3);
+                            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                            break;
+                        case 'lose':
+                            // Нисходящие ноты для проигрыша
+                            oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+                            oscillator.frequency.exponentialRampToValueAtTime(200, audioContext.currentTime + 0.4);
+                            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+                            break;
+                        case 'blackjack':
+                            // Особые ноты для блэкджека
+                            oscillator.frequency.setValueAtTime(500, audioContext.currentTime);
+                            oscillator.frequency.setValueAtTime(600, audioContext.currentTime + 0.2);
+                            oscillator.frequency.setValueAtTime(800, audioContext.currentTime + 0.4);
+                            gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+                            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.6);
+                            break;
+                        case 'push':
+                            // Нейтральный звук для ничьи
+                            oscillator.frequency.setValueAtTime(350, audioContext.currentTime);
+                            gainNode.gain.setValueAtTime(0.08, audioContext.currentTime);
+                            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                            break;
+                    }
+                    
+                    oscillator.start();
+                    oscillator.stop(audioContext.currentTime + 0.6);
+                } catch (error) {
+                    // Игнорируем ошибки звука
+                    console.log('Sound not available');
+                }
+            }
+
+            createConfetti() {
+                const container = document.querySelector('.container');
+                for (let i = 0; i < 20; i++) {
+                    setTimeout(() => {
+                        const confetti = document.createElement('div');
+                        confetti.className = 'confetti';
+                        confetti.style.left = Math.random() * 100 + '%';
+                        confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                        container.appendChild(confetti);
+                        
+                        // Удаляем конфетти после анимации
+                        setTimeout(() => {
+                            if (confetti.parentNode) {
+                                confetti.parentNode.removeChild(confetti);
+                            }
+                        }, 3000);
+                    }, i * 100);
+                }
+            }
+
+            showActionButtons() {
+                document.getElementById('actionButtons').classList.remove('hidden');
+                document.getElementById('stakeButton').style.display = 'none';
+            }
+
+            hideActionButtons() {
+                document.getElementById('actionButtons').classList.add('hidden');
+                document.getElementById('stakeButton').style.display = 'block';
+            }
+
+            updateBalance() {
+                document.getElementById('playerBalance').textContent = this.balance.toLocaleString();
+            }
+        }
+
+        // Глобальные функции
+        let game;
+        
+        function initGame() {
+            game = new SimpleBlackjack();
+            // Промо-блок виден по умолчанию
+        }
+        
+        function placeBet() { game.placeBet(); }
+        function hit() { game.hit(); }
+        function stand() { game.stand(); }
+        function doubleDown() { game.doubleDown(); }
+        
+        function changeBet(amount) {
+            const input = document.getElementById('betAmount');
+            let value = parseInt(input.value) + amount;
+            if (value < 10) value = 10;
+            if (value > 5000) value = 5000;
+            input.value = value;
+        }
+        
+        function multiplyBet(mult) {
+            const input = document.getElementById('betAmount');
+            let value = parseInt(input.value) * mult;
+            if (value > 5000) value = 5000;
+            input.value = value;
+        }
+        
+        function divideByTwo() {
+            const input = document.getElementById('betAmount');
+            let value = Math.floor(parseInt(input.value) / 2);
+            if (value < 10) value = 10;
+            input.value = value;
+        }
+        
+        function setBet(amount) {
+            document.getElementById('betAmount').value = amount;
+        }
+        
+        function toggleSound() { console.log('Sound toggled'); }
+        function showSettings() { console.log('Settings'); }
+
+        // Telegram WebApp интеграция
+        if (window.Telegram && window.Telegram.WebApp) {
+            window.Telegram.WebApp.ready();
+            window.Telegram.WebApp.expand();
+        }
+
+        // Запуск при загрузке
+        document.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
